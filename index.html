@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Boletim Escolar | Sistema Acadêmico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        /* Container principal */
+        .boletim-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* Cabeçalho com gradiente */
+        .header {
+            background: linear-gradient(120deg, #1e2a3e, #0f172a);
+            padding: 2rem 2rem 1.5rem 2rem;
+            color: white;
+            border-bottom-left-radius: 1.5rem;
+            border-bottom-right-radius: 1.5rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header h1::before {
+            content: "📘";
+            font-size: 2rem;
+        }
+
+        .sub {
+            opacity: 0.85;
+            margin-top: 0.5rem;
+            font-weight: 400;
+            border-left: 3px solid #facc15;
+            padding-left: 1rem;
+        }
+
+        /* Informações do aluno */
+        .info-aluno {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #f8fafc;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #e2e8f0;
+            gap: 1rem;
+        }
+
+        .aluno-detalhe {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            flex: 2;
+        }
+
+        .info-item {
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .info-item span:first-child {
+            font-weight: 600;
+            color: #334155;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item span:last-child {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 1rem;
+        }
+
+        .ano-letivo {
+            background: #eef2ff;
+            color: #1e3a8a;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Resumo rápido cards */
+        .resumo-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            padding: 1.5rem 2rem;
+            background: #ffffff;
+            border-bottom: 1px solid #eef2f6;
+        }
+
+        .card-resumo {
+            flex: 1;
+            min-width: 130px;
+            background: #f1f5f9;
+            border-radius: 1.2rem;
+            padding: 1rem 1rem;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        .card-resumo:hover {
+            transform: translateY(-3px);
+            background: #ffffff;
+            box-shadow: 0 12px 20px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-resumo .valor {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1;
+        }
+
+        .card-resumo .rotulo {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #475569;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .card-resumo.aprov .valor { color: #15803d; }
+        .card-resumo.recup .valor { color: #b45309; }
+        .card-resumo.reprov .valor { color: #b91c1c; }
+        .card-resumo.media .valor { color: #1e3a8a; }
+
+        /* Tabela responsiva */
+        .tabela-wrapper {
+            overflow-x: auto;
+            padding: 0 1.5rem 1.5rem 1.5rem;
+        }
+
+        .boletim-tabela {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .boletim-tabela thead tr {
+            background: #1e293b;
+            color: white;
+        }
+
+        .boletim-tabela th {
+            padding: 1rem 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+
+        .boletim-tabela td {
+            padding: 0.9rem 0.6rem;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+            background-color: white;
+        }
+
+        .boletim-tabela tr:hover td {
+            background-color: #fefce8;
+            transition: 0.1s;
+        }
+
+        .disciplina-nome {
+            font-weight: 700;
+            text-align: left;
+            color: #0f172a;
+            background-color: #f9fafb;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .nota {
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .media-final {
+            font-weight: 800;
+            background-color: #f1f5f9;
+            border-radius: 20px;
+        }
+
+        /* Badges situação */
+        .situacao-badge {
+            display: inline-block;
+            padding: 0.3rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-align: center;
+            min-width: 95px;
+        }
+
+        .aprovado {
+            background: #dcfce7;
+            color: #15803d;
+            border-left: 3px solid #22c55e;
+        }
+
+        .recuperacao {
+            background: #fff3e3;
+            color: #b45309;
+            border-left: 3px solid #f97316;
+        }
+
+        .reprovado {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-left: 3px solid #ef4444;
+        }
+
+        .faltas {
+            font-weight: 600;
+        }
+
+        /* Legenda e rodapé */
+        .legenda {
+            padding: 1rem 2rem 1.2rem;
+            background: #f8fafd;
+            border-top: 1px solid #e2edf2;
+            font-size: 0.75rem;
+            color: #334155;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .legenda-badge {
+            display: inline-flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-imprimir {
+            background: #1e293b;
+            border: none;
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-imprimir:hover {
+            background: #0f172a;
+            transform: scale(0.97);
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.2rem;
+            font-size: 0.7rem;
+            color: #5b6e8c;
+            border-top: 1px solid #eef2f8;
+            background: #ffffff;
+        }
+
+        /* Impressão */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .btn-imprimir, .legenda .btn-imprimir, .resumo-cards {
+                display: none;
+            }
+            .boletim-container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+            .header {
+                background: #1e293b;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .situacao-badge {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .card-resumo {
+                border: 1px solid #ccc;
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 780px) {
+            body {
+                padding: 1rem;
+            }
+            .info-aluno {
+                flex-direction: column;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .boletim-tabela th, .boletim-tabela td {
+                padding: 0.6rem 0.3rem;
+                font-size: 0.75rem;
+            }
+            .situacao-badge {
+                min-width: 70px;
+                font-size: 0.65rem;
+                padding: 0.2rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="boletim-container">
+    <div class="header">
+        <h1>Boletim Escolar</h1>
+        <div class="sub">Sistema de Avaliação e Rendimento Acadêmico • Ensino Médio</div>
+    </div>
+
+    <div class="info-aluno">
+        <div class="aluno-detalhe">
+            <div class="info-item"><span>👩‍🎓 Aluno(a)</span><span>Ana Beatriz Costa</span></div>
+            <div class="info-item"><span>📌 Matrícula</span><span>2024-AC-0371</span></div>
+            <div class="info-item"><span>🏫 Turma</span><span>3º Ano A - Ensino Médio</span></div>
+            <div class="info-item"><span>🕘 Turno</span><span>Matutino</span></div>
+        </div>
+        <div class="ano-letivo">
+            📅 Ano Letivo 2025 | 1ª a 4ª Etapa
+        </div>
+    </div>
+
+    <!-- Cards de resumo dinâmico (preenchidos por JS) -->
+    <div class="resumo-cards" id="resumoContainer">
+        <div class="card-resumo media"><div class="valor" id="mediaGeralValor">--</div><div class="rotulo">Média Geral</div></div>
+        <div class="card-resumo aprov"><div class="valor" id="totalAprovValor">--</div><div class="rotulo">Aprovado(s)</div></div>
+        <div class="card-resumo recup"><div class="valor" id="totalRecupValor">--</div><div class="rotulo">Recuperação</div></div>
+        <div class="card-resumo reprov"><div class="valor" id="totalReprovValor">--</div><div class="rotulo">Reprovado(s)</div></div>
+        <div class="card-resumo"><div class="valor" id="totalFaltasValor">--</div><div class="rotulo">Total Faltas</div></div>
+    </div>
+
+    <!-- Tabela do boletim -->
+    <div class="tabela-wrapper">
+        <table class="boletim-tabela" id="boletimTabela">
+            <thead>
+                <tr>
+                    <th>Disciplina</th>
+                    <th>1º Bim</th>
+                    <th>2º Bim</th>
+                    <th>3º Bim</th>
+                    <th>4º Bim</th>
+                    <th>Média Final</th>
+                    <th>Situação</th>
+                    <th>Faltas</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaCorpo">
+                <!-- Preenchido via JavaScript dinâmico -->
+                <tr><td colspan="8" style="text-align:center;">Carregando boletim...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="legenda">
+        <div class="legenda-badge">
+            <span>✅ <strong>Aprovado</strong> (Média ≥ 6.0)</span>
+            <span>⚠️ <strong>Recuperação</strong> (Média 4.0 - 5.9)</span>
+            <span>❌ <strong>Reprovado</strong> (Média < 4.0)</span>
+        </div>
+        <button class="btn-imprimir" id="btnImprimir">🖨️ Imprimir Boletim</button>
+    </div>
+    <footer>
+        Documento oficial de rendimento escolar • Sistema de Avaliação Contínua • Resultados sujeitos à análise pedagógica
+    </footer>
+</div>
+
+<script>
+    // Base de dados do boletim (disciplinas, notas por bimestre e faltas)
+    const disciplinas = [
+        { nome: "Matemática", notas: [7.5, 6.0, 8.0, 7.0], faltas: 3 },
+        { nome: "Português", notas: [8.0, 7.5, 9.0, 8.5], faltas: 2 },
+        { nome: "História", notas: [5.0, 6.0, 4.5, 7.0], faltas: 5 },
+        { nome: "Geografia", notas: [6.5, 7.0, 6.0, 7.5], faltas: 2 },
+        { nome: "Física", notas: [4.0, 5.0, 3.5, 5.5], faltas: 6 },
+        { nome: "Química", notas: [5.5, 6.0, 4.0, 6.5], faltas: 4 },
+        { nome: "Biologia", notas: [7.0, 8.0, 7.5, 8.5], faltas: 1 },
+        { nome: "Inglês", notas: [9.0, 8.5, 9.5, 9.0], faltas: 0 }
+    ];
+
+    // Função que calcula a média de um array de notas (4 bimestres)
+    function calcularMedia(notas) {
+        const soma = notas.reduce((acc, nota) => acc + nota, 0);
+        return soma / notas.length;
+    }
+
+    // Retorna objeto com situação e classe CSS baseado na média
+    function definirSituacao(media) {
+        if (media >= 6.0) return { texto: "Aprovado", classe: "aprovado" };
+        if (media >= 4.0) return { texto: "Recuperação", classe: "recuperacao" };
+        return { texto: "Reprovado", classe: "reprovado" };
+    }
+
+    // Renderiza toda a tabela + atualiza resumo
+    function renderizarBoletim() {
+        const tbody = document.getElementById("tabelaCorpo");
+        tbody.innerHTML = ""; // limpa conteúdo anterior
+
+        let somaMedias = 0;
+        let totalDisciplinas = disciplinas.length;
+        let aprovados = 0, recuperacao = 0, reprovados = 0;
+        let totalFaltasGeral = 0;
+
+        // Para cada disciplina montar linha
+        disciplinas.forEach(disciplina => {
+            const { nome, notas, faltas } = disciplina;
+            const media = calcularMedia(notas);
+            const situacaoObj = definirSituacao(media);
+            const mediaFormatada = media.toFixed(1);
+
+            // Acumula estatísticas
+            somaMedias += media;
+            totalFaltasGeral += faltas;
+            if (situacaoObj.texto === "Aprovado") aprovados++;
+            else if (situacaoObj.texto === "Recuperação") recuperacao++;
+            else if (situacaoObj.texto === "Reprovado") reprovados++;
+
+            // Criar linha
+            const tr = document.createElement("tr");
+
+            // Nome da disciplina (com destaque)
+            const tdNome = document.createElement("td");
+            tdNome.className = "disciplina-nome";
+            tdNome.textContent = nome;
+            tr.appendChild(tdNome);
+
+            // Notas dos bimestres
+            for (let i = 0; i < 4; i++) {
+                const tdNota = document.createElement("td");
+                tdNota.className = "nota";
+                // Exibir com 1 casa decimal
+                tdNota.textContent = notas[i].toFixed(1);
+                tr.appendChild(tdNota);
+            }
+
+            // Média final
+            const tdMedia = document.createElement("td");
+            tdMedia.className = "media-final";
+            tdMedia.textContent = mediaFormatada;
+            tdMedia.style.fontWeight = "bold";
+            tr.appendChild(tdMedia);
+
+            // Situação com badge
+            const tdSituacao = document.createElement("td");
+            const spanBadge = document.createElement("span");
+            spanBadge.className = `situacao-badge ${situacaoObj.classe}`;
+            spanBadge.textContent = situacaoObj.texto;
+            tdSituacao.appendChild(spanBadge);
+            tr.appendChild(tdSituacao);
+
+            // Faltas
+            const tdFaltas = document.createElement("td");
+            tdFaltas.className = "faltas";
+            tdFaltas.textContent = faltas;
+            tr.appendChild(tdFaltas);
+
+            tbody.appendChild(tr);
+        });
+
+        // Calcular média geral da turma (média das médias)
+        const mediaGeral = (somaMedias / totalDisciplinas);
+        // Atualizar cards de resumo
+        document.getElementById("mediaGeralValor").innerHTML = mediaGeral.toFixed(1);
+        document.getElementById("totalAprovValor").innerHTML = aprovados;
+        document.getElementById("totalRecupValor").innerHTML = recuperacao;
+        document.getElementById("totalReprovValor").innerHTML = reprovados;
+        document.getElementById("totalFaltasValor").innerHTML = totalFaltasGeral;
+
+        // Caso haja alguma disciplina em recuperação ou reprovação, podemos incluir uma mensagem sutil? 
+        // (opcional: adicionar uma observação no rodapé, mas não obrigatório)
+        const resumoContainer = document.getElementById("resumoContainer");
+        let avisoExistente = document.getElementById("avisoDesempenho");
+        if (avisoExistente) avisoExistente.remove();
+
+        if (recuperacao > 0 || reprovados > 0) {
+            const avisoDiv = document.createElement("div");
+            avisoDiv.id = "avisoDesempenho";
+            avisoDiv.style.fontSize = "0.7rem";
+            avisoDiv.style.background = "#fef9e3";
+            avisoDiv.style.padding = "0.4rem 0.8rem";
+            avisoDiv.style.borderRadius = "2rem";
+            avisoDiv.style.display = "inline-flex";
+            avisoDiv.style.alignItems = "center";
+            avisoDiv.style.gap = "6px";
+            avisoDiv.style.width = "auto";
+            if (recuperacao > 0 && reprovados === 0) {
+                avisoDiv.innerHTML = "⚠️ Atenção: há disciplinas em recuperação. É necessário realizar estudos adicionais.";
+            } else if (reprovados > 0) {
+                avisoDiv.innerHTML = "❌ Alerta: existem disciplinas reprovadas. Consulte a coordenação pedagógica.";
+            } else if (recuperacao > 0) {
+                avisoDiv.innerHTML = "📘 Algumas matérias estão em recuperação. Busque reforço para avançar.";
+            }
+            // Inserir após os cards, mas sem quebrar layout, adiciona no resumoContainer como um card extra?
+            if (!document.querySelector(".extra-aviso")) {
+                const containerPai = document.querySelector(".resumo-cards");
+                const avisoExtra = document.createElement("div");
+                avisoExtra.className = "card-resumo extra-aviso";
+                avisoExtra.style.background = "#fffbeb";
+                avisoExtra.style.flex = "0 0 auto";
+                avisoExtra.style.padding = "0.6rem 1rem";
+                avisoExtra.style.display = "flex";
+                avisoExtra.style.alignItems = "center";
+                avisoExtra.style.justifyContent = "center";
+                avisoExtra.innerHTML = avisoDiv.innerHTML;
+                avisoExtra.id = "avisoExtraCard";
+                containerPai.appendChild(avisoExtra);
+            } else {
+                const extraCard = document.getElementById("avisoExtraCard");
+                if (extraCard) extraCard.innerHTML = avisoDiv.innerHTML;
+            }
+        } else {
+            const extraCard = document.getElementById("avisoExtraCard");
+            if (extraCard) extraCard.remove();
+        }
+    }
+
+    // Opcional: gerar pequeno gráfico de desempenho por disciplina? Mantemos foco no boletim clássico.
+    // função adicional para atualizar via janela de impressão
+    function setupImpressao() {
+        const btn = document.getElementById("btnImprimir");
+        if (btn) {
+            btn.addEventListener("click", () => {
+                window.print();
+            });
+        }
+    }
+
+    // Inicializar tudo quando o DOM estiver pronto
+    document.addEventListener("DOMContentLoaded", () => {
+        renderizarBoletim();
+        setupImpressao();
+    });
+
+    // Adicionar um toque de responsividade extra: ajuste de tooltips e formatação 
+    // pequeno fallback para caso alguma nota seja exibida com quebra
+    window.addEventListener("resize", () => {
+        // nenhuma ação extra, apenas manter responsividade da tabela
+    });
+</script>
+</body>
+</html>
